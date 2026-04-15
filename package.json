@@ -1,0 +1,20 @@
+{
+  "name": "agentic-testing-demo",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,magenta \"npm:dev:api\" \"npm run dev:web:wait\"",
+    "dev:api": "npm --prefix backend run dev",
+    "dev:web": "npm --prefix frontend run dev",
+    "dev:web:wait": "wait-on -t 60000 http://localhost:4000/api/health && npm run dev:web",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "test": "playwright test --config tests/playwright.config.ts",
+    "plant:bugs": "bash scripts/plant-bugs.sh",
+    "reset:demo": "bash scripts/reset-demo.sh"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "concurrently": "^9.0.0",
+    "wait-on": "^7.2.0"
+  }
+}

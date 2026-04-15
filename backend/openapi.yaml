@@ -1,0 +1,140 @@
+openapi: 3.1.0
+info:
+  title: Agentic Testing Demo API
+  version: 0.1.0
+  description: |
+    Backend for the Agentic Testing Demo application. Provides a health probe and
+    a minimal Posts resource modeled after JSONPlaceholder. This spec is the input
+    to Loop 1's API Scanner.
+servers:
+  - url: http://localhost:4000
+    description: Local dev server
+
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: Health probe
+      description: Liveness / readiness probe used by the dev orchestrator and Loop 2 Test Readiness.
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+
+  /api/posts/{id}:
+    get:
+      operationId: getPostById
+      summary: Fetch a single post by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Numeric post id
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Post found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          description: Invalid id parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/posts:
+    post:
+      operationId: createPost
+      summary: Create a new post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePost'
+      responses:
+        '201':
+          description: Post created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          description: Invalid payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status, version, uptimeMs]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        version:
+          type: string
+        uptimeMs:
+          type: integer
+          minimum: 0
+
+    Post:
+      type: object
+      required: [userId, id, title, body]
+      properties:
+        userId:
+          type: integer
+          minimum: 1
+        id:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+        body:
+          type: string
+          minLength: 1
+
+    CreatePost:
+      type: object
+      required: [title, body, userId]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        body:
+          type: string
+          minLength: 1
+        userId:
+          type: integer
+          minimum: 1
+
+    Error:
+      type: object
+      required: [error, requestId]
+      properties:
+        error:
+          type: string
+        requestId:
+          type: string
+        issues:
+          type: array
+          items:
+            type: object
