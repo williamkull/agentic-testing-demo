@@ -47,7 +47,7 @@ router.post('/posts', (req, res) => {
   const created: Post = { ...parsed.data, id: nextId() };
   postsById.set(created.id, created);
   logger.info({ requestId: req.id, id: created.id }, 'posts.post created');
-  return res.status(201).json(created);
+  return res.status(200).json(created);
 });
 
 export default router;
