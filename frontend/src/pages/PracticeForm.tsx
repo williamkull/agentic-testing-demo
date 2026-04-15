@@ -12,6 +12,7 @@ interface FormState {
   gender: Gender | '';
   mobile: string;
   dob: string;
+  age: string;
   subjects: string[];
   hobbies: Hobby[];
   filename: string;
@@ -27,6 +28,7 @@ const EMPTY: FormState = {
   gender: '',
   mobile: '',
   dob: '',
+  age: '',
   subjects: [],
   hobbies: [],
   filename: '',
@@ -82,8 +84,11 @@ export default function PracticeForm() {
     if (!f.lastName.trim()) errs.lastName = 'Last Name is required';
     if (f.email && !EMAIL_RE.test(f.email)) errs.email = 'Email must be a valid email address';
     if (!f.gender) errs.gender = 'Gender is required';
-    if (!f.mobile || !MOBILE_RE.test(f.mobile)) errs.mobile = 'Mobile is required (10 digits)';
     if (f.dob && !DOB_RE.test(f.dob)) errs.dob = 'DOB must be YYYY-MM-DD';
+    const ageNum = Number(f.age);
+    if (!f.age || !Number.isFinite(ageNum) || ageNum < 18) {
+      errs.age = 'Must be 18 or older';
+    }
     return errs;
   };
 
@@ -215,6 +220,23 @@ export default function PracticeForm() {
         </label>
 
         <label className={fieldLabel}>
+          Age
+          <input
+            data-testid="pf-age"
+            type="number"
+            min={0}
+            value={form.age}
+            onChange={(e) => setField('age', e.target.value)}
+            className={inputClass}
+          />
+          {errors.age && (
+            <span data-testid="pf-error-age" className="text-xs text-red-600">
+              {errors.age}
+            </span>
+          )}
+        </label>
+
+        <label className={fieldLabel}>
           Subjects (press Enter or comma to add)
           <input
             data-testid="pf-subjects"
@@ -318,6 +340,7 @@ export default function PracticeForm() {
                   ['Gender', submitted.gender],
                   ['Mobile', submitted.mobile],
                   ['Date of Birth', submitted.dob],
+                  ['Age', submitted.age],
                   ['Subjects', submitted.subjects.join(', ')],
                   ['Hobbies', submitted.hobbies.join(', ')],
                   ['Picture', submitted.filename],
